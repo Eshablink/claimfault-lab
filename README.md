@@ -11,6 +11,8 @@
   <img alt="Release" src="https://img.shields.io/badge/Release-v3%20prototype-8A8A8A?style=flat-square">
 </p>
 
+<p align="center"><a href="https://eshablink.github.io/claimfault-lab/"><strong>▶ Open the live interactive lab</strong></a> &nbsp;·&nbsp; No sign-in required</p>
+
 ## Why ClaimFault Lab?
 
 Rather than generating another fluent answer, ClaimFault Lab helps a reviewer inspect where an existing answer loses its evidence. Load a fictional sample in seconds, or paste your own sources and answer. Inspect the retrieved chunks, check claims against actual sentences, and remove evidence to see which heuristic verdicts change.
@@ -30,7 +32,7 @@ Rather than generating another fluent answer, ClaimFault Lab helps a reviewer in
 
 ## Try the project
 
-Open the site, choose an authored synthetic case or paste your own question, answer, and source documents. The main audit is deterministic and executes locally, without paid APIs, an LLM, API keys, or a backend. The app supports text, Markdown, CSV, and JSON as plain text (up to 20 documents, 250,000 characters total). It does not parse PDF files or structured tables.
+Open the [live demo](https://eshablink.github.io/claimfault-lab/), choose an authored synthetic case or paste your own question, answer, and source documents. The main audit is deterministic and executes locally, without paid APIs, an LLM, API keys, or a backend. The app supports text, Markdown, CSV, and JSON as plain text (up to 20 documents, 250,000 characters total). It does not parse PDF files or structured tables.
 
 - BM25 lexical retrieval with configurable chunk size and top-k.
 - Exact source sentence inspection, lexical coverage, numeric and negation hints.
@@ -112,4 +114,4 @@ A small quantized ONNX NLI model (e.g. MobileBERT-MNLI, whose q8 weights are app
 
 ## GitHub Pages
 
-Serve the contents of `docs/` as static files. No backend, database or inference API key is required. To deploy from a branch, select main /docs in Settings → Pages.
+The public [GitHub Pages deployment](https://eshablink.github.io/claimfault-lab/) serves the contents of `docs/` as static files. No backend, database or inference API key is required. To deploy from a branch, select main /docs in Settings → Pages.
