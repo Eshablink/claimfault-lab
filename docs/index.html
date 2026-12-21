@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Investigate AI answers. Inspect retrieval, isolate unsupported claims, and compare the evidence. All in your browser.">
+<title>ClaimFault Lab — Answer Forensics</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121314'/%3E%3Cpath d='M10 32h12l6-15 8 30 6-15h12' fill='none' stroke='%23c7ff65' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="#top" aria-label="ClaimFault Lab home"><span class="brandmark"><i></i><i></i><i></i><i></i><i></i></span>CLAIM<span class="accent">/</span>FAULT</a>
+  <nav><a href="#lab" class="nav-active">Investigation lab</a><a href="#validation">Validation</a><button class="navlink" id="methodBtn">Methodology</button></nav>
+  <div class="live"><span class="dot"></span> Local processing <span class="top-sep">/</span> <span class="version">V.03</span></div>
+</header>
+<main id="top">
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="crosshair">⊹</span> ANSWER FORENSICS · INTERACTIVE LAB</div>
+      <h1>Don't trust the answer.<br><em>Trace the evidence.</em></h1>
+      <p>Diagnose RAG failures, trace claims to source passages, and challenge the evidence signal. No model or account required.</p>
+      <a class="primary hero-cta" href="#lab">Investigate a sample <span>⌘</span></a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="grid-back"></div><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="scan"></div>
+      <div class="core"><div class="core-inner"><span>?</span></div></div>
+      <div class="artifact art-a"><span class="mini">RETRIEVED</span><b>Source evidence</b><div class="lines"><i></i><i></i><i></i></div></div>
+      <div class="artifact art-b"><span class="mini warn">CHECK CLAIM</span><b>Unsupported detail</b><div class="lines"><i></i><i></i></div></div>
+      <div class="artifact art-c"><span class="mini">AUDIT</span><b>Traceable answer</b><div class="check">✓</div></div>
+      <div class="art-label">QUERY → CONTEXT → CLAIM</div>
+    </div>
+  </section>
+  <section id="lab" class="lab">
+    <div class="section-head"><div><div class="eyebrow">LIVE WORKSPACE</div><h2>Investigation lab</h2></div><div class="actions"><button class="ghost" id="reset">Reset sample</button><button class="ghost" id="export">Export evidence <span>↓</span></button></div></div>
+    <p class="source-note">Synthetic demonstration: sample documents and candidate answers are fictional, authored examples. You can replace them with your own text.</p><div class="scenario-row" role="group" aria-label="Choose a scenario" id="scenarios"></div>
+    <div class="workspace">
+      <aside class="controls panel">
+        <div class="panel-title"><h3>Case setup</h3><span class="count" id="doccount">0 docs</span></div>
+        <label for="query">Question</label><textarea id="query" rows="3" maxlength="1200"></textarea>
+        <label for="answer">Answer to investigate <span class="hint">optional</span></label><div id="answerOrigin" class="origin"></div><textarea id="answer" rows="5" maxlength="6000" placeholder="Paste an AI answer, or leave blank for the extractive baseline."></textarea>
+        <div class="source-head"><label>Evidence corpus</label><label class="upload" for="file">+ Upload</label><input type="file" id="file" accept=".txt,.md,.csv,.json,text/*" multiple hidden></div>
+        <div id="docs" class="docs"></div>
+        <button id="pasteBtn" class="text-button">+ Paste source text</button>
+        <div class="settings">
+          <div class="slider-label"><label for="topK">Retrieved passages</label><output id="topKValue"></output></div><input type="range" id="topK" min="1" max="8" value="2">
+          <div class="slider-label"><label for="chunkSize">Chunk size</label><output id="chunkValue"></output></div><input type="range" id="chunkSize" min="20" max="120" value="45" step="5">
+          <div class="slider-label"><label for="threshold">Support threshold</label><output id="thresholdValue"></output></div><input type="range" id="threshold" min=".4" max=".9" value=".64" step=".01">
+        </div>
+        <button id="run" class="primary run">Run investigation <span>↵</span></button>
+        <details class="model-launch"><summary>Experimental generation · optional</summary><div class="model-experimental">Not verified end-to-end; unnecessary for the audit.</div>
+          <div class="model-heading"><span class="stage-icon">✳</span><div><strong>Local answer generation</strong><small>Optional · SmolLM2 135M</small></div></div>
+          <p>Generate a new answer from your selected evidence, then audit it. First use downloads approximately 137 MB of model weights.</p>
+          <button id="generate" class="ghost model-button">Generate with local AI</button>
+          <button id="cancelModel" class="text-button" hidden>Cancel</button>
+          <div id="modelProgress" class="model-progress" hidden><div id="modelFill"></div></div>
+          <div id="modelStatus" class="model-status" role="status">No model loaded · audit works instantly</div>
+        </details>
+        <p class="privacy">◉ The default audit runs locally without model or inference requests. Optional generation downloads public assets; local processing is not a guarantee of security.</p>
+      </aside>
+      <div class="results">
+        <div class="pipeline panel" aria-label="Retrieval pipeline">
+          <div class="stage"><span class="stage-icon">⌕</span><div><small>QUERY</small><strong id="queryTerms">—</strong></div></div><span class="connector"></span>
+          <div class="stage"><span class="stage-icon">▥</span><div><small>INDEX</small><strong id="chunkMetric">—</strong></div></div><span class="connector"></span>
+          <div class="stage"><span class="stage-icon">◫</span><div><small>RETRIEVAL</small><strong id="retrievedMetric">—</strong></div></div><span class="connector"></span>
+          <div class="stage final-stage"><span class="stage-icon">⊹</span><div><small>AUDIT</small><strong id="claimMetric">—</strong></div></div>
+        </div>
+        <div class="summary panel">
+          <div class="summary-left"><div class="eyebrow">EVIDENCE SIGNAL</div><div class="big-value"><span id="support">—</span><small>%</small></div><p>Claims with lexical support in the retrieved context.</p></div>
+          <div class="summary-right"><div class="bar" id="signalbar"></div><div id="legend" class="legend"></div><div id="conclusion" class="conclusion"></div></div>
+        </div>
+        <section class="panel sensitivity">
+          <div class="panel-title"><h3>What if we retrieve more?</h3><span class="count">Counterfactual</span></div>
+          <p class="subline">Same answer, different context windows. Select a point to rerun the investigation at that top-k.</p>
+          <div id="sweep" class="sweep" aria-label="Retrieval sensitivity comparison"></div>
+        </section>
+        <div class="result-grid">
+          <section class="panel claim-panel"><div class="panel-title"><h3>Claim evidence map</h3><span class="count" id="claimCount">—</span></div><div id="claims" class="claim-list"></div></section>
+          <section class="panel retrieval-panel"><div class="panel-title"><h3>Evidence trail</h3><button id="showAll" class="text-button">Show all</button></div><div class="subline">BM25 relevance · selected context</div><div id="retrieval" class="retrieval-list"></div></section>
+        </div>
+        <section class="panel recovery"><div class="panel-title"><h3>Evidence-only baseline</h3><button class="text-button" id="useBaseline">Audit this answer</button></div><p id="baseline"></p><div class="subline">Extractive baseline copies relevant source sentences. It is not generated by an LLM.</div></section>
+      </div>
+    </div>
+    <p class="notice" id="feedback" role="status"></p>
+  </section>
+  <section id="validation" class="lab benchmark">
+      <div class="section-head"><div><div class="eyebrow">REPRODUCIBLE EVALUATION</div><h2>Measure the method, not the demo.</h2></div><div class="actions"><button id="benchDev" class="ghost">Synthetic development</button><button id="benchPublic" class="primary">Run RAGTruth test slice</button></div></div>
+      <p class="source-note">Same sentence matching and fixed 0.64 threshold, with and without numeric/negation guards. The public test slice has external annotations; the 72 synthetic development labels were assistant-authored with knowledge of the rules. These are separate evaluations, not interchangeable accuracy figures.</p>
+      <div class="panel" id="benchBody"><h3>Run the independent public check</h3><p class="subline">50 good-quality QA responses from 9 RAGTruth test source documents; scores and uncertainty are calculated on your device. Positive means a sentence-like segment overlaps a human-annotated unsupported span.</p></div>
+      <div id="benchErrors" class="panel" hidden>
+        <div class="panel-title"><h3>Failure analysis</h3><div class="actions"><select id="errorFilter" aria-label="Filter evaluation errors"><option value="errors">All method errors</option><option value="fp">False positives</option><option value="fn">False negatives</option><option value="all">All segments</option></select><button id="benchExport" class="ghost">Export evaluation</button></div></div>
+        <div id="errorList" class="bench-errors"></div><button id="moreErrors" class="ghost">Show more</button>
+      </div>
+      <div class="panel limits-panel"><h3>Where this breaks</h3><div class="limit-grid"><div><strong>Paraphrases</strong><p>Lexical coverage is low even when a sentence has the same meaning.</p></div><div><strong>Numbers and units</strong><p>“12 dollars per month” versus “12 dollars per year” can pass the literal-number guard.</p></div><div><strong>Direction and scope</strong><p>Swapping subjects or adding a restriction can preserve the same words. Negation detection is not grammatical reasoning.</p></div><div><strong>Annotation limits</strong><p>An unmarked sentence is not guaranteed true. The test slice is small, highly clustered, and not representative.</p></div></div></div>
+      <p class="source-note">Public data: <a href="https://github.com/ParticleMedia/RAGTruth" target="_blank" rel="noopener">ParticleMedia/RAGTruth</a>, <a href="data/RAGTruth-LICENSE.txt">MIT repository license</a>. QA source passages originate from existing corpora. Claim segmentation and proxy labels are documented in the README.</p>
+  </section>
+  <footer><span>CLAIM<span class="accent">/</span>FAULT <span class="muted">— built for curious minds.</span></span><button class="navlink" id="methodFooter">Explore the methodology</button><span class="muted">Browser-native · zero inference API calls</span></footer>
+</main>
+<dialog id="method"><form method="dialog"><button class="close" aria-label="Close">×</button></form><div class="eyebrow">TRANSPARENCY</div><h2>What runs under the hood</h2><p>ClaimFault Lab is a browser-based root-cause investigation prototype. The default audit is lexical and heuristic, not a semantic fact-checker. Optional generation is experimental.</p><div class="method-item"><h3>Retrieval</h3><p>Documents are split into word-budget chunks. A lexical BM25 ranker scores query terms using corpus frequency and document length; zero-score chunks are excluded.</p></div><div class="method-item"><h3>Claim auditing</h3><p>Each answer sentence is compared with each retrieved source sentence. Score = unique shared normalized claim terms ÷ unique normalized claim terms. Stopwords are removed and simple suffix normalization is applied. The highest-scoring sentence is selected; at 0.64 or higher it is a support signal unless a numeric or negation guard fires. Guards apply to matches ≥ 0.36. A high-overlap, non-conflicting sentence outside the context is a suspected retrieval miss. These are heuristic leads, not proven root causes.</p></div><div class="method-item"><h3>Limits</h3><p>Lexical similarity cannot establish truth, factual entailment, or semantic equivalence. Negation and numeric checks can produce false positives. Sample AI answers are intentionally authored examples; user-supplied answers are assessed with the same real computation.</p></div><div class="method-item"><h3>Local-first</h3><p>The instant audit requires no model download, backend, or external inference API. Experimental generation downloads Transformers.js and SmolLM2-135M-Instruct weights to your browser. Model quality and device speed vary. Export includes the inspection settings, ranked evidence, claim diagnostics and retrieval sensitivity.</p></div><div class="method-item"><h3>Reproducible test suite</h3><p>Run the curated synthetic cases below to check the actual diagnostic code. These are regression checks, not an independently validated model-accuracy benchmark.</p><button id="runTests" class="ghost">Run regression checks</button><div id="testReport" class="test-report" role="status"></div></div></dialog>
+<dialog id="pasteDialog"><form method="dialog"><button class="close" aria-label="Close">×</button></form><h2>Add evidence source</h2><label for="pasteName">Source name</label><input id="pasteName" value="Notes.txt"><label for="pasteText">Source text</label><textarea id="pasteText" rows="9" maxlength="250000" placeholder="Paste a document or source passage"></textarea><button class="primary" id="addPaste">Add to corpus</button></dialog>
+<script src="engine.js"></script><script src="checks.js"></script><script src="data/synthetic-dev.js"></script><script src="data/ragtruth-test-slice.js"></script><script src="benchmark.js"></script><script src="app.js"></script><script src="benchmark-ui.js"></script>
+</body></html>
