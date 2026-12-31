@@ -6,7 +6,11 @@
 <title>ClaimFault Lab — Answer Forensics</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121314'/%3E%3Cpath d='M10 32h12l6-15 8 30 6-15h12' fill='none' stroke='%23c7ff65' stroke-width='5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
-</head>
+<style>
+.case-preview{margin:0;padding:clamp(18px,3vw,38px);background:linear-gradient(135deg,#1b2620,#101512);border:1px solid #3f5144;border-radius:18px;box-shadow:0 24px 56px #0004}
+.case-preview figcaption,.hero .case-preview p{font:12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:#bfcebf}
+.hero .case-preview p{margin:24px 0 7px;color:#98b6a3}.case-preview blockquote{font:clamp(19px,1.65vw,26px)/1.35 Georgia,serif;margin:0}.case-preview strong{color:var(--lime)}.case-preview del{color:#ffab92}.hero .case-preview footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:16px 0 0;margin:22px 0 0;color:#ffbc9e;font-size:14px}
+</style></head>
 <body>
 <header class="topbar">
   <a class="wordmark" href="#top" aria-label="ClaimFault Lab home"><span class="brandmark"><i></i><i></i><i></i><i></i><i></i></span>CLAIM<span class="accent">/</span>FAULT</a>
@@ -17,19 +21,15 @@
   <section class="hero">
     <div class="hero-copy">
       <div class="eyebrow"><span class="crosshair">⊹</span> ANSWER FORENSICS · INTERACTIVE LAB</div>
-      <h1>Don't trust the answer.<br><em>Trace the evidence.</em></h1>
-      <p>Diagnose RAG failures, trace claims to source passages, and challenge the evidence signal. No model or account required.</p>
-      <a class="primary hero-cta" href="#lab">Investigate a sample <span>⌘</span></a>
+      <h1>Which claims<br><em>hold up?</em></h1>
+<p>Compare an AI answer with the documents behind it. Spot changed numbers, missing context and claims that need a closer look.</p>
+      <a class="primary hero-cta" href="#lab">Open the sample case <span>↓</span></a>
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <div class="grid-back"></div><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="scan"></div>
-      <div class="core"><div class="core-inner"><span>?</span></div></div>
-      <div class="artifact art-a"><span class="mini">RETRIEVED</span><b>Source evidence</b><div class="lines"><i></i><i></i><i></i></div></div>
-      <div class="artifact art-b"><span class="mini warn">CHECK CLAIM</span><b>Unsupported detail</b><div class="lines"><i></i><i></i></div></div>
-      <div class="artifact art-c"><span class="mini">AUDIT</span><b>Traceable answer</b><div class="check">✓</div></div>
-      <div class="art-label">QUERY → CONTEXT → CLAIM</div>
-    </div>
-  </section>
+    <figure class="case-preview">
+<figcaption>Example · Policy review</figcaption>
+<p>Source document</p><blockquote>Returns are accepted within <strong>14 days</strong> of delivery.</blockquote>
+<p>AI answer</p><blockquote>You have <del>30 days</del> to return your order.</blockquote>
+<footer>Check the deadline <b>30 ≠ 14 days</b></footer></figure></section>
   <section id="lab" class="lab">
     <div class="section-head"><div><div class="eyebrow">LIVE WORKSPACE</div><h2>Investigation lab</h2></div><div class="actions"><button class="ghost" id="reset">Reset sample</button><button class="ghost" id="export">Export evidence <span>↓</span></button></div></div>
     <p class="source-note">Synthetic demonstration: sample documents and candidate answers are fictional, authored examples. You can replace them with your own text.</p><div class="scenario-row" role="group" aria-label="Choose a scenario" id="scenarios"></div>
